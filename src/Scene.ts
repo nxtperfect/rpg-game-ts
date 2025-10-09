@@ -1,6 +1,13 @@
 import * as THREE from "three";
 
 export default class Scene extends THREE.Scene {
+  private readonly camera: THREE.PerspectiveCamera;
+
+  constructor(camera: THREE.PerspectiveCamera) {
+    super();
+    this.camera = camera;
+  }
+
   initialize() {
     const cube = new THREE.BoxGeometry();
     const material = new THREE.MeshPhongMaterial({ color: 0xff00ff });

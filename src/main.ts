@@ -11,7 +11,7 @@ renderer.setSize(width, height);
 
 const mainCamera = new THREE.PerspectiveCamera(75, width / height, 0.1, 100);
 
-const scene = new Scene();
+const scene = new Scene(mainCamera);
 scene.initialize();
 
 function tick() {
