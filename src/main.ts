@@ -9,7 +9,16 @@ const renderer = new THREE.WebGLRenderer({
 });
 renderer.setSize(width, height);
 
-const mainCamera = new THREE.PerspectiveCamera(75, width / height, 0.1, 100);
+const aspect = width / height;
+// const mainCamera = new THREE.PerspectiveCamera(75, aspect, 0.1, 100);
+const frustumSize = 10;
+const mainCamera = new THREE.OrthographicCamera(
+  -frustumSize * aspect,
+  frustumSize * aspect,
+  frustumSize,
+  -frustumSize,
+  0.1,
+);
 
 const scene = new Scene(mainCamera);
 scene.initialize();
