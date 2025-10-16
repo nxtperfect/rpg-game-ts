@@ -3,7 +3,8 @@ import * as THREE from "three";
 export default class Scene extends THREE.Scene {
   private readonly camera: THREE.OrthographicCamera;
   private readonly keyDown = new Set<string>();
-  private character: THREE.Mesh = new THREE.Mesh();
+  private character = new THREE.Mesh();
+  private mousePosition = new THREE.Vector2();
 
   constructor(camera: THREE.OrthographicCamera) {
     super();
@@ -52,6 +53,8 @@ export default class Scene extends THREE.Scene {
 
   private handleMouseMove = (event: MouseEvent) => {
     // this.keyDown.add(event.key.toLowerCase());
+    this.mousePosition.x = (event.clientX / window.innerWidth) * 2 - 1;
+    this.mousePosition.y = (event.clientY / window.innerHeight) * 2 - 1;
   };
 
   update() {
