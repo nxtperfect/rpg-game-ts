@@ -5,6 +5,8 @@ export default class Scene extends THREE.Scene {
   private readonly keyDown = new Set<string>();
   private character = new THREE.Mesh();
   private mousePosition = new THREE.Vector2();
+  private characterDirection = new THREE.Vector3(0, 0, 1);
+  private moveSpeed = 1.0;
 
   constructor(camera: THREE.OrthographicCamera) {
     super();
@@ -55,9 +57,60 @@ export default class Scene extends THREE.Scene {
     // this.keyDown.add(event.key.toLowerCase());
     this.mousePosition.x = (event.clientX / window.innerWidth) * 2 - 1;
     this.mousePosition.y = (event.clientY / window.innerHeight) * 2 - 1;
+
+    this.updateCharacterDirection();
   };
 
+  private updateCharacterDirection() {
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(this.mousePosition, this.camera);
+
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const intersectionPoint = new THREE.Vector3();
+
+    raycaster.ray.intersectPlane(plane, intersectionPoint);
+
+    if (!intersectionPoint) return;
+    this.characterDirection
+      .copy(intersectionPoint)
+      .sub(this.character.position)
+      .normalize();
+    const angle = Math.atan2(
+      this.characterDirection.x,
+      this.characterDirection.z,
+    );
+    this.character.rotation.y = angle;
+  }
+
   update() {
-    // update
+    const movement = this.getMovementVector();
+    this.character.position.add(movement);
+    this.character.position.y = 0.5;
+  }
+
+  private getMovementVector() {
+    const forward = this.characterDirection.clone();
+    forward.y = 0;
+    if (forward.lengthSq() > 0) forward.normalize();
+
+    const right = new THREE.Vector3().crossVectors(
+      new THREE.Vector3(0, 1, 0),
+      forward,
+    );
+    if (right.lengthSq() > 0) right.normalize();
+
+    const movement = new THREE.Vector3();
+
+    if (this.keyDown.has("k")) movement.add(forward);
+    if (this.keyDown.has("j")) movement.sub(forward);
+    if (this.keyDown.has("h")) movement.sub(right);
+    if (this.keyDown.has("l")) movement.add(right);
+
+    console.log(this.keyDown);
+
+    if (movement.lengthSq() > 0) {
+      movement.normalize().multiplyScalar(this.moveSpeed);
+    }
+    return movement;
   }
 }
